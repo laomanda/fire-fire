@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shooter Game</title>
+    <link rel="icon" type="image/xicon" href="./assets/Icon_Game.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&family=Orbitron:wght@400..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Orbitron", sans-serif;
+            font-weight: 600;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .game-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: #1a1a2e;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: hidden;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('assets/Background.jpg') no-repeat center center / cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .game-logo {
+            font-size: 48px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 40px;
+        }
+
+        .shooter-icon {
+            width: 80px;
+            height: 80px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group input, .input-group select {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            width: 300px;
+            font-size: 16px;
+            text-align: center;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        .level-selection, .gun-selection, .target-selection {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            padding: 10px 20px;
+            border: 2px solid #fff;
+            background: transparent;
+            color: #fff;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover, .option-btn.active {
+            background: #fff;
+            color: #667eea;
+        }
+
+        .game-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .play-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .play-btn:hover:not(:disabled) {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .play-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .instruction-btn {
+            background: #ff9800;
+            color: white;
+        }
+
+        .instruction-btn:hover {
+            background: #e68900;
+            transform: translateY(-2px);
+        }
+
+        /* Game Screen */
+        .game-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('assets/Background.jpg') no-repeat center center / cover;
+            display: none;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+        }
+
+        .game-info {
+            display: flex;
+            gap: 30px;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .game-area {
+            position: relative;
+            height: calc(100% - 60px);
+            overflow: hidden;
+            cursor: none;
+        }
+
+        .crosshair {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+
+        .crosshair::before,
+        .crosshair::after {
+            content: '';
+            position: absolute;
+            background: #ff0000;
+        }
+
+        .crosshair::before {
+            width: 2px;
+            height: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .crosshair::after {
+            width: 30px;
+            height: 2px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .gun {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 75px;
+            background: url('assets/Gun.png') no-repeat center center / contain;
+            display: none;
+            transition: all 0.3s ease;
+        }
+
+        .target {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: url('assets/Target.png') no-repeat center center / contain;
+            border-radius: 50%;
+            cursor: pointer;
+            animation: targetAppear 0.5s ease-out;
+        }
+
+        @keyframes targetAppear {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .target:hover {
+            transform: scale(1.1);
+        }
+
+        /* Leaderboard */
+        .leaderboard {
+            position: absolute;
+            top: 80px;
+            right: 20px;
+            width: 250px;
+            background: rgba(0,0,0,0.9);
+            border-radius: 10px;
+            padding: 15px;
+            color: white;
+            display: none;
+        }
+
+        .leaderboard h3 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        /* Modals */
+        .modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: #ff5555;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .countdown {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 120px;
+            font-weight: bold;
+            color: #ff6b6b;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            z-index: 1500;
+            display: none;
+            animation: countdownPulse 1s ease-in-out;
+        }
+
+        @keyframes countdownPulse {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .history-table th {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .sort-btn {
+            margin: 5px;
+            padding: 5px 10px;
+            border: none;
+            background: #2196F3;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcomeScreen">
+            <div class="shooter-icon">
+                <img src="assets/Icon_Game.png" alt="Game Icon" style="display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+            </div>
+            <div class="game-logo">SHOOTER</div>
+            
+            <div class="input-group">
+                <input type="text" id="usernameInput" placeholder="Input Username" maxlength="20">
+            </div>
+            
+            <div class="input-group">
+                <label style="color: white; margin-bottom: 10px; display: block;">Select Level:</label>
+                <div class="level-selection">
+                    <button class="option-btn" data-level="easy">Easy (30s)</button>
+                    <button class="option-btn" data-level="medium">Medium (20s)</button>
+                    <button class="option-btn" data-level="hard">Hard (15s)</button>
+                </div>
+            </div>
+            
+            <div>
+                <button class="game-btn play-btn" id="playBtn" disabled>Play Game</button>
+                <button class="game-btn instruction-btn" id="instructionBtn">Instruction</button>
+                <button class="game-btn instruction-btn" id="historyBtn">Match History</button>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="game-screen" id="gameScreen">
+            <div class="game-header">
+                <div class="game-info">
+                    <div class="info-item">
+                        <div class="info-label">Player</div>
+                        <div class="info-value" id="playerName">Player</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Score</div>
+                        <div class="info-value" id="currentScore">0</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Time</div>
+                        <div class="info-value" id="gameTimer">30</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Gun</div>
+                        <div class="info-value" id="currentGun">Pistol</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="game-area" id="gameArea">
+                <div class="crosshair" id="crosshair"></div>
+                <div class="gun" id="gun"></div>
+            </div>
+            
+            <div class="leaderboard" id="leaderboard">
+                <h3>🏆 LEADERBOARD</h3>
+                <div id="leaderboardContent"></div>
+            </div>
+        </div>
+
+        <!-- Countdown -->
+        <div class="countdown" id="countdown">3</div>
+
+        <!-- Audio Elements -->
+        <audio id="pistolSound" src="assets/Suara_Pistol.mp3"></audio>
+
+        <!-- Instruction Modal -->
+        <div class="modal" id="instructionModal">
+            <div class="modal-content">
+                <button class="close-btn" id="closeInstruction">×</button>
+                <h2>How to Play Game</h2>
+                <div style="text-align: left; margin-top: 20px;">
+                    <p>1. Input Username</p>
+                    <p>2. Select level</p>
+                    <p>3. Point the crosshair at the target</p>
+                    <p>4. Click to shoot</p>
+                    <p>5. Missing targets reduces time by 5 seconds</p>
+                    <p>6. Press SPACE to change guns</p>
+                    <p>7. Press ESC to pause/unpause</p>
+                    <p>8. Get as many points as possible!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pause Modal -->
+        <div class="modal" id="pauseModal">
+            <div class="modal-content">
+                <h2>Game Paused</h2>
+                <p>Press ESC again or click Continue to resume</p>
+                <button class="game-btn play-btn" id="continueBtn">Continue</button>
+            </div>
+        </div>
+
+        <!-- Game Over Modal -->
+        <div class="modal" id="gameOverModal">
+            <div class="modal-content">
+                <h2>Game Over!</h2>
+                <p>Player: <span id="finalPlayerName"></span></p>
+                <p>Final Score: <span id="finalScore"></span></p>
+                <div>
+                    <button class="game-btn play-btn" id="saveScoreBtn">Save Score</button>
+                    <button class="game-btn instruction-btn" id="restartBtn">Restart</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Match History Modal -->
+        <div class="modal" id="historyModal">
+            <div class="modal-content" style="max-width: 600px;">
+                <button class="close-btn" id="closeHistory">×</button>
+                <h2>Match History</h2>
+                <div>
+                    <button class="sort-btn" id="sortByScore">Sort by Score</button>
+                    <button class="sort-btn" id="sortByDate">Sort by Date</button>
+                </div>
+                <table class="history-table" id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Player</th>
+                            <th>Score</th>
+                            <th>Level</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class ShooterGame {
+            constructor() {
+                this.gameState = {
+                    username: '',
+                    level: '',
+                    gun: '',
+                    targetType: '',
+                    score: 0,
+                    timeLeft: 30,
+                    isPlaying: false,
+                    isPaused: false,
+                    targets: [],
+                    gameTimer: null,
+                    targetTimer: null,
+                    guns: ['pistol', 'rifle'],
+                    currentGunIndex: 0
+                };
+                
+                this.init();
+                this.pistolSound = document.getElementById('pistolSound');
+            }
+
+            init() {
+                this.bindEvents();
+                this.loadMatchHistory();
+                this.selectDefaultOptions();
+            }
+
+            bindEvents() {
+                // Username input
+                document.getElementById('usernameInput').addEventListener('input', (e) => {
+                    this.gameState.username = e.target.value.trim();
+                    this.updatePlayButton();
+                });
+
+                // Option selections (only level remains)
+                document.querySelectorAll('.level-selection .option-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const type = 'level';
+                        const value = e.target.dataset.level;
+                        
+                        // Remove active class from siblings
+                        e.target.parentElement.querySelectorAll('.option-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        
+                        this.gameState[type] = value;
+                        this.updatePlayButton();
+                    });
+                });
+
+                // Buttons
+                document.getElementById('playBtn').addEventListener('click', () => this.startGame());
+                document.getElementById('instructionBtn').addEventListener('click', () => this.showModal('instructionModal'));
+                document.getElementById('historyBtn').addEventListener('click', () => this.showMatchHistory());
+                document.getElementById('closeInstruction').addEventListener('click', () => this.hideModal('instructionModal'));
+                document.getElementById('closeHistory').addEventListener('click', () => this.hideModal('historyModal'));
+                document.getElementById('continueBtn').addEventListener('click', () => this.togglePause());
+                document.getElementById('saveScoreBtn').addEventListener('click', () => this.saveScore());
+                document.getElementById('restartBtn').addEventListener('click', () => this.restartGame());
+
+                // Game controls
+                document.getElementById('gameArea').addEventListener('mousemove', (e) => this.moveCrosshair(e));
+                document.addEventListener('click', (e) => this.shoot(e));
+                document.addEventListener('keydown', (e) => this.handleKeydown(e));
+
+                // Sort buttons
+                document.getElementById('sortByScore').addEventListener('click', () => this.sortHistory('score'));
+                document.getElementById('sortByDate').addEventListener('click', () => this.sortHistory('date'));
+            }
+
+            selectDefaultOptions() {
+                // Select first level option
+                const firstLevelBtn = document.querySelector('.level-selection .option-btn');
+                if (firstLevelBtn) {
+                    firstLevelBtn.classList.add('active');
+                    this.gameState.level = firstLevelBtn.dataset.level;
+                }
+
+                // Gun and target selection are removed, no default selection needed here.
+
+                // updatePlayButton will be called by the input/option click events or on load
+                this.updatePlayButton();
+            }
+
+            updatePlayButton() {
+                const btn = document.getElementById('playBtn');
+                // Check only for username and level selection
+                const canPlay = this.gameState.username && this.gameState.level;
+                btn.disabled = !canPlay;
+            }
+
+            startGame() {
+                this.hideElement('welcomeScreen');
+                this.showCountdown();
+            }
+
+            showCountdown() {
+                const countdown = document.getElementById('countdown');
+                let count = 3;
+                
+                countdown.style.display = 'block';
+                countdown.textContent = count;
+                
+                const countInterval = setInterval(() => {
+                    count--;
+                    if (count > 0) {
+                        countdown.textContent = count;
+                        countdown.style.animation = 'none';
+                        setTimeout(() => countdown.style.animation = 'countdownPulse 1s ease-in-out', 10);
+                    } else {
+                        clearInterval(countInterval);
+                        countdown.style.display = 'none';
+                        this.initGame();
+                    }
+                }, 1000);
+            }
+
+            initGame() {
+                // Set game time based on level
+                const timeMap = { easy: 30, medium: 20, hard: 15 };
+                this.gameState.timeLeft = timeMap[this.gameState.level];
+                this.gameState.score = 0;
+                this.gameState.isPlaying = true;
+                this.gameState.isPaused = false;
+                
+                this.updateGameUI();
+                this.showElement('gameScreen');
+                // Ensure gameArea is displayed before setting cursor
+                document.getElementById('gameArea').style.display = 'block';
+
+                this.showElement('crosshair');
+                document.getElementById('crosshair').style.display = 'block';
+
+                this.showElement('gun');
+                document.getElementById('gun').style.display = 'block';
+
+                this.showElement('leaderboard');
+
+                // Hide default cursor over game area more forcefully
+                document.getElementById('gameArea').style.cursor = 'none';
+
+                // Set initial position of crosshair and gun to center of gameArea
+                const gameArea = document.getElementById('gameArea');
+                const gameAreaRect = gameArea.getBoundingClientRect();
+                const centerX = gameAreaRect.width / 2;
+                const centerY = gameAreaRect.height / 2;
+                const crosshair = document.getElementById('crosshair');
+                const gun = document.getElementById('gun');
+
+                // Position crosshair centered
+                crosshair.style.left = (centerX - crosshair.clientWidth / 2) + 'px';
+                crosshair.style.top = (centerY - crosshair.clientHeight / 2) + 'px';
+
+                // Position gun (assuming centered horizontally near bottom)
+                gun.style.left = (centerX - gun.clientWidth / 2) + 'px';
+                // gun.style.bottom is already set in CSS, so no need to set top here
+
+                // Start timers
+                this.startGameTimer();
+                this.startTargetSpawning();
+                
+                // Spawn initial targets
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => this.spawnTarget(), i * 500);
+                }
+            }
+
+            updateGameUI() {
+                document.getElementById('playerName').textContent = this.gameState.username;
+                document.getElementById('currentScore').textContent = this.gameState.score;
+                document.getElementById('gameTimer').textContent = this.gameState.timeLeft;
+                document.getElementById('currentGun').textContent = this.gameState.guns[this.gameState.currentGunIndex];
+            }
+
+            startGameTimer() {
+                this.gameState.gameTimer = setInterval(() => {
+                    if (!this.gameState.isPaused) {
+                        this.gameState.timeLeft--;
+                        this.updateGameUI();
+                        
+                        if (this.gameState.timeLeft <= 0) {
+                            this.endGame();
+                        }
+                    }
+                }, 1000);
+            }
+
+            startTargetSpawning() {
+                this.gameState.targetTimer = setInterval(() => {
+                    if (!this.gameState.isPaused && this.gameState.isPlaying) {
+                        this.spawnTarget();
+                    }
+                }, 3000);
+            }
+
+            spawnTarget() {
+                const gameArea = document.getElementById('gameArea');
+                const target = document.createElement('div');
+                target.className = 'target';
+                
+                const gameAreaWidth = gameArea.clientWidth;
+                const gameAreaHeight = gameArea.clientHeight;
+                const targetSize = 100; // Target is 100x100px
+                const leaderboardWidth = 250; // Based on CSS
+                const leaderboardTop = 80; // Based on CSS
+                const leaderboardRight = 20; // Based on CSS
+                const leaderboardBuffer = 50; // Extra space below leaderboard to avoid
+
+                let x, y;
+                let attempts = 0;
+                const maxAttempts = 50; // Prevent infinite loop
+
+                do {
+                    // Random position within game area bounds
+                    x = Math.random() * (gameAreaWidth - targetSize);
+                    y = Math.random() * (gameAreaHeight - targetSize);
+                    attempts++;
+
+                    // Check if the target's position overlaps with the leaderboard area
+                    // Leaderboard area is roughly from (gameAreaWidth - leaderboardRight - leaderboardWidth) to (gameAreaWidth - leaderboardRight) in x
+                    // and from leaderboardTop upwards in y.
+                    // We need to check if the target's bounding box (x, y, x + targetSize, y + targetSize) overlaps with a restricted area.
+
+                    // Define the restricted area in the top-right corner around the leaderboard
+                    const restrictedAreaLeft = gameAreaWidth - leaderboardRight - leaderboardWidth;
+                    const restrictedAreaTop = leaderboardTop;
+                    const restrictedAreaRight = gameAreaWidth - leaderboardRight;
+                    const restrictedAreaBottom = leaderboardTop + leaderboardBuffer; // Extend downwards slightly
+
+                    const targetRight = x + targetSize;
+                    const targetBottom = y + targetSize;
+
+                    // Check for overlap: target [left, right] overlaps with restricted [left, right] AND target [top, bottom] overlaps with restricted [top, bottom]
+                    const overlapX = targetRight > restrictedAreaLeft && x < restrictedAreaRight;
+                    const overlapY = targetBottom > restrictedAreaTop && y < restrictedAreaBottom;
+
+                    // If overlap detected, generate new coordinates
+                    if (overlapX && overlapY) {
+                        continue; // Overlaps, try again
+                    }
+
+                    // If no overlap, this position is valid
+                    break;
+
+                } while (attempts < maxAttempts);
+
+                // If after max attempts we still overlap (unlikely with large game area), maybe place it at a default safe spot or give up.
+                // For simplicity, we'll just use the last generated coordinates, even if they slightly overlap after max attempts.
+
+                target.style.left = x + 'px';
+                target.style.top = y + 'px';
+                
+                target.addEventListener('click', (e) => {
+                    console.log('Target clicked!', target);
+                    this.hitTarget(target);
+                });
+                
+                gameArea.appendChild(target);
+                this.gameState.targets.push(target);
+                console.log('Target spawned and listener added.');
+            }
+
+            moveCrosshair(e) {
+                if (!this.gameState.isPlaying) return;
+                
+                // Get gameArea and its dimensions relative to viewport
+                const gameArea = document.getElementById('gameArea');
+                const gameAreaRect = gameArea.getBoundingClientRect();
+                
+                const crosshair = document.getElementById('crosshair');
+                const gun = document.getElementById('gun');
+                
+                // Calculate mouse position relative to the gameArea
+                const x = e.clientX - gameAreaRect.left;
+                const y = e.clientY - gameAreaRect.top;
+                
+                // Position crosshair centered on mouse position
+                crosshair.style.left = (x - crosshair.clientWidth / 2) + 'px';
+                crosshair.style.top = (y - crosshair.clientHeight / 2) + 'px';
+                
+                // Position gun centered horizontally below crosshair
+                // With transform: translateX(-50%), setting left to mouse x-coordinate should center it.
+                gun.style.left = x + 'px'; 
+                // gun.style.bottom is already set in CSS
+            }
+
+            shoot(e) {
+                if (!this.gameState.isPlaying || this.gameState.isPaused) return;
+                
+                // Play pistol sound on any click within the game area
+                if (this.pistolSound) {
+                    this.pistolSound.currentTime = 0; // Rewind to the start
+                    this.pistolSound.play();
+                }
+
+                const gameArea = document.getElementById('gameArea');
+                // Keep this check to ensure clicks outside gameArea don't trigger game logic
+                if (!gameArea.contains(e.target)) return;
+
+                // Check if target was hit
+                let hit = false;
+                this.gameState.targets.forEach(target => {
+                    if (target === e.target) {
+                        hit = true;
+                    }
+                });
+                
+                if (!hit) {
+                    // Missed shot - reduce time by 5 seconds
+                    this.gameState.timeLeft = Math.max(0, this.gameState.timeLeft - 5);
+                    this.updateGameUI();
+                    
+                    if (this.gameState.timeLeft <= 0) {
+                        this.endGame();
+                    }
+                }
+            }
+
+            hitTarget(target) {
+                console.log('hitTarget called for target:', target);
+                // Add points based on level
+                const pointMap = { easy: 10, medium: 15, hard: 20 };
+                this.gameState.score += pointMap[this.gameState.level];
+                
+                // Remove target
+                target.remove();
+                console.log('Target removed.');
+                this.gameState.targets = this.gameState.targets.filter(t => t !== target);
+                
+                this.updateGameUI();
+                this.updateLeaderboard();
+            }
+
+            handleKeydown(e) {
+                if (!this.gameState.isPlaying) return;
+                
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    this.changeGun();
+                } else if (e.code === 'Escape') {
+                    e.preventDefault();
+                    this.togglePause();
+                }
+            }
+
+            changeGun() {
+                this.gameState.currentGunIndex = (this.gameState.currentGunIndex + 1) % this.gameState.guns.length;
+                this.updateGameUI();
+                
+                // Add animation
+                const gun = document.getElementById('gun');
+                gun.style.transform = 'translateX(-50%) scale(1.2)';
+                setTimeout(() => {
+                    gun.style.transform = 'translateX(-50%) scale(1)';
+                }, 200);
+            }
+
+            togglePause() {
+                if (!this.gameState.isPlaying) return;
+                
+                this.gameState.isPaused = !this.gameState.isPaused;
+                
+                if (this.gameState.isPaused) {
+                    this.showModal('pauseModal');
+                } else {
+                    this.hideModal('pauseModal');
+                    this.showCountdown();
+                }
+            }
+
+            endGame() {
+                this.gameState.isPlaying = false;
+                clearInterval(this.gameState.gameTimer);
+                clearInterval(this.gameState.targetTimer);
+                
+                // Clear targets
+                this.gameState.targets.forEach(target => target.remove());
+                this.gameState.targets = [];
+                
+                // Show game over modal
+                document.getElementById('finalPlayerName').textContent = this.gameState.username;
+                document.getElementById('finalScore').textContent = this.gameState.score;
+                this.showModal('gameOverModal');
+
+                // Restore default cursor
+                document.getElementById('gameArea').style.cursor = 'auto';
+            }
+
+            saveScore() {
+                const matchData = {
+                    player: this.gameState.username,
+                    score: this.gameState.score,
+                    level: this.gameState.level,
+                    date: new Date().toLocaleDateString(),
+                    timestamp: Date.now()
+                };
+                
+                let history = JSON.parse(localStorage.getItem('shooterHistory') || '[]');
+                history.push(matchData);
+                localStorage.setItem('shooterHistory', JSON.stringify(history));
+                
+                this.hideModal('gameOverModal');
+                this.restartGame();
+            }
+
+            restartGame() {
+                // Hide game over modal
+                this.hideModal('gameOverModal');
+
+                // Explicitly hide all game-related elements and containers
+                document.getElementById('gameScreen').style.display = 'none';
+                document.getElementById('gameArea').style.display = 'none';
+                document.getElementById('crosshair').style.display = 'none';
+                document.getElementById('gun').style.display = 'none';
+                document.getElementById('leaderboard').style.display = 'none';
+
+                // Ensure any targets left over are removed visually and from the state
+                this.gameState.targets.forEach(target => {
+                    if (target.parentElement) {
+                        target.remove();
+                    }
+                });
+                this.gameState.targets = [];
+
+                // Restore default cursor
+                document.body.style.cursor = 'auto';
+                document.getElementById('gameArea').style.cursor = 'auto';
+
+                // Reset game container styles to ensure it covers the full background
+                const gameContainer = document.getElementById('gameContainer');
+                gameContainer.style.width = '100%';
+                gameContainer.style.height = '100%';
+                gameContainer.style.borderRadius = '0';
+                gameContainer.style.boxShadow = 'none';
+                gameContainer.style.display = 'block'; // Ensure gameContainer is visible
+
+                // Ensure body uses flexbox for centering the game container
+                document.body.style.display = 'flex';
+                document.body.style.justifyContent = 'center';
+                document.body.style.alignItems = 'center';
+
+                // Reset game state
+                this.gameState.score = 0;
+                const timeMap = { easy: 30, medium: 20, hard: 15 };
+                const selectedLevel = this.gameState.level in timeMap ? this.gameState.level : 'easy';
+                this.gameState.timeLeft = timeMap[selectedLevel];
+                this.gameState.isPlaying = false;
+                this.gameState.isPaused = false;
+
+                // Use a small timeout to ensure elements are hidden before showing welcome screen
+                setTimeout(() => {
+                    const welcomeScreen = document.getElementById('welcomeScreen');
+                    // Ensure welcome screen is visible and set its display to flex for centering
+                    welcomeScreen.style.display = 'flex'; // Explicitly set to flex
+                    welcomeScreen.style.flexDirection = 'column'; // Ensure correct flex direction
+                    welcomeScreen.style.justifyContent = 'center'; // Ensure content is centered vertically
+                    welcomeScreen.style.alignItems = 'center'; // Ensure content is centered horizontally
+                    welcomeScreen.style.opacity = '1'; // Ensure full opacity
+                    welcomeScreen.style.pointerEvents = 'auto'; // Ensure clickable
+
+                    // Explicitly reset position and dimensions to defaults for welcome screen
+                    welcomeScreen.style.position = 'absolute'; // Based on CSS
+                    welcomeScreen.style.top = '0'; // Based on CSS
+                    welcomeScreen.style.left = '0'; // Based on CSS
+                    welcomeScreen.style.right = ''; // Reset right
+                    welcomeScreen.style.bottom = ''; // Reset bottom
+                    welcomeScreen.style.width = '100%'; // Based on CSS
+                    welcomeScreen.style.height = '100%'; // Based on CSS
+
+                    // Re-apply default selections and update play button state
+                    this.selectDefaultOptions();
+                    this.updatePlayButton(); // Explicitly call updatePlayButton
+
+                    // Reset any potentially lingering inline styles on welcome screen children if necessary
+                    document.querySelectorAll('#welcomeScreen > *').forEach(element => {
+                         element.style.margin = '';
+                         element.style.padding = '';
+                         element.style.position = '';
+                         element.style.left = '';
+                         element.style.top = '';
+                         element.style.transform = '';
+                         element.style.width = '';
+                         element.style.height = '';
+                         element.style.background = '';
+                         element.style.display = ''; // Reset display property on children
+                    });
+
+                }, 100); // Slightly increased delay
+            }
+
+            showMatchHistory() {
+                this.loadMatchHistory();
+                this.showModal('historyModal');
+            }
+
+            loadMatchHistory() {
+                const history = JSON.parse(localStorage.getItem('shooterHistory') || '[]');
+                const tbody = document.getElementById('historyTableBody');
+                tbody.innerHTML = '';
+                
+                history.forEach(match => {
+                    const row = tbody.insertRow();
+                    row.insertCell(0).textContent = match.player;
+                    row.insertCell(1).textContent = match.score;
+                    row.insertCell(2).textContent = match.level;
+                    row.insertCell(3).textContent = match.date;
+                });
+                
+                this.updateLeaderboard();
+            }
+
+            sortHistory(type) {
+                let history = JSON.parse(localStorage.getItem('shooterHistory') || '[]');
+                
+                if (type === 'score') {
+                    history.sort((a, b) => b.score - a.score);
+                } else {
+                    history.sort((a, b) => b.timestamp - a.timestamp);
+                }
+                
+                const tbody = document.getElementById('historyTableBody');
+                tbody.innerHTML = '';
+                
+                history.forEach(match => {
+                    const row = tbody.insertRow();
+                    row.insertCell(0).textContent = match.player;
+                    row.insertCell(1).textContent = match.score;
+                    row.insertCell(2).textContent = match.level;
+                    row.insertCell(3).textContent = match.date;
+                });
+            }
+
+            updateLeaderboard() {
+                const history = JSON.parse(localStorage.getItem('shooterHistory') || '[]');
+                const topScores = history
+                    .sort((a, b) => b.score - a.score)
+                    .slice(0, 5);
+                
+                const content = document.getElementById('leaderboardContent');
+                content.innerHTML = '';
+                
+                topScores.forEach((score, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'score-item';
+                    item.innerHTML = `
+                        <span>${index + 1}. ${score.player}</span>
+                        <span>${score.score}</span>
+                    `;
+                    content.appendChild(item);
+                });
+            }
+
+            showModal(modalId) {
+                document.getElementById(modalId).style.display = 'flex';
+            }
+
+            hideModal(modalId) {
+                document.getElementById(modalId).style.display = 'none';
+            }
+
+            showElement(elementId) {
+                document.getElementById(elementId).style.display = 'block';
+            }
+
+            hideElement(elementId) {
+                document.getElementById(elementId).style.display = 'none';
+            }
+        }
+
+        // Initialize game when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new ShooterGame();
+        });
+    </script>
+</body>
+</html>
